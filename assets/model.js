@@ -632,7 +632,7 @@
       model.meta.subtitle = '템플릿 초안 — AI 키를 연결하면 요청에 맞는 표와 수치로 채워집니다.';
       model.sections = [];
     }
-    return M.normalize(model, { type: input.type, research: null });
+    return M.normalize(model, { type: input.type, research: null, purposeLabel: purpose, org: org, author: author });
   };
 
   global.DocModel = M;

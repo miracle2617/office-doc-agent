@@ -638,6 +638,8 @@
     var sum = weights.reduce(function (a, b) { return a + b; }, 0) || 1;
     var unit = totalBudget / sum;
 
+    var t0 = performance.now();
+    var deadline = t0 + totalBudget * 1.02;
     var cursor = createCursor();
     var skipBtn = el('button', 'btn ghost skip-anim', '바로 완성 보기');
     skipBtn.type = 'button';
@@ -661,32 +663,32 @@
     cursor.classList.remove('click');
 
     for (var i = 0; i < items.length; i++) {
-      if (state.skip) break;
+      if (state.skip || performance.now() > deadline) break;
       var node = items[i];
       var kind = node.dataset.anim;
       var w = unit * weights[i];
       if (kind === 'page') {
         node.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        await sleep(Math.min(420, w));
+        await sleep(Math.min(180, w));
       } else if (kind === 'type') {
         node.classList.remove('anim-hide');
         node.style.minHeight = '1.2em';
-        await typeText(node, original[i], Math.min(3200, w * 1000), state);
-        await sleep(90);
+        await typeText(node, original[i], Math.min(2600, w * 900), state);
+        await sleep(40);
       } else if (kind === 'cell') {
         node.classList.add('in');
-        await sleep(Math.min(140, w));
+        await sleep(Math.min(70, w));
       } else if (kind === 'bar') {
         await sleep(Math.min(120, w));
         node.classList.add('in');
       } else if (kind === 'chart') {
-        await sleep(160);
+        await sleep(120);
         Array.prototype.forEach.call(root.querySelectorAll('.ch-bar'), function (b) { b.classList.add('in'); });
-        await sleep(Math.min(500, w));
+        await sleep(Math.min(320, w));
       } else {
         node.classList.remove('anim-hide');
         node.classList.add('in');
-        await sleep(Math.min(160, w));
+        await sleep(Math.min(80, w));
       }
     }
 
@@ -701,6 +703,8 @@
       });
       if (cursor && cursor.parentNode) cursor.parentNode.removeChild(cursor);
       if (skipBtn && skipBtn.parentNode) skipBtn.parentNode.removeChild(skipBtn);
+      window.__animMs = Math.round(performance.now() - t0);
+      window.__animEnded = Date.now();
     }
   }
 

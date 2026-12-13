@@ -97,8 +97,7 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 .hero h1{
   margin:18px 0 0;font-size:clamp(32px,7.2vw,52px);line-height:1.16;letter-spacing:-.045em;font-weight:800;
 }
-.hero h1 em{font-style:normal;position:relative;white-space:nowrap}
-.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.08em;height:.32em;background:rgba(18,59,109,.10);z-index:-1;border-radius:2px}
+.hero h1 em{font-style:normal;white-space:nowrap;background:linear-gradient(transparent 64%, rgba(18,59,109,.12) 64%);padding:0 .04em}
 .lede{margin-top:18px;color:var(--muted);font-size:15.5px;line-height:1.7;max-width:640px}
 
 /* ------------------------------------------------------------------ layout */
