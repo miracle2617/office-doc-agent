@@ -42,6 +42,7 @@
     purpose: 'report',
     tone: 'formal',
     length: 'normal',
+    custom: { purpose: '', tone: '', length: '' },
     attachments: [],
     research: true,
     api: { base: '', key: '', model: '', searchKey: '', remember: false },
@@ -405,10 +406,13 @@
       prompt: $('prompt').value.trim(),
       type: state.type,
       purpose: state.purpose,
-      purposeLabel: PURPOSE_LABEL[state.purpose],
+      purposeLabel: state.purpose === 'custom' && state.custom.purpose.trim() ? state.custom.purpose.trim() : PURPOSE_LABEL[state.purpose],
+      purposeCustom: state.purpose === 'custom' ? state.custom.purpose.trim() : '',
       tone: state.tone,
-      toneLabel: TONE_LABEL[state.tone],
+      toneLabel: state.tone === 'custom' && state.custom.tone.trim() ? state.custom.tone.trim() : TONE_LABEL[state.tone],
+      toneCustom: state.tone === 'custom' ? state.custom.tone.trim() : '',
       length: state.length,
+      lengthCustom: state.length === 'custom' ? state.custom.length.trim() : '',
       org: $('org').value.trim(),
       dept: $('dept').value.trim(),
       author: $('author').value.trim(),
@@ -446,6 +450,8 @@
 
   async function generate(input) {
     if (!input.prompt) { toast('무엇을 만들지 먼저 적어 주세요', null, 'err'); return; }
+    if (input.purposeCustom) rememberPurpose(input.purposeCustom);
+    if (input.purpose === 'custom' && !input.purposeCustom) { toast('문서 목적을 적어 주세요', '비워 두면 기본값(보고서)으로 만듭니다', 'err'); }
     var hasKey = !!(state.api.key && state.api.model && state.api.base);
     state.abort = new AbortController();
     var signal = state.abort.signal;
@@ -1034,6 +1040,46 @@
     toast(ok + '개 첨부를 읽었습니다', '내용은 이 브라우저에서만 처리됩니다', 'ok');
   }
 
+
+  function toggleCustom(kind, on) {
+    var input = $(kind + 'Custom');
+    if (!input) return;
+    input.hidden = !on;
+    if (on) {
+      input.focus();
+      renderPurposeHistory();
+    }
+  }
+
+  function purposeHistory() {
+    try { return JSON.parse(localStorage.getItem('oda.purposeHistory') || '[]'); } catch (e) { return []; }
+  }
+  function rememberPurpose(text) {
+    var t = String(text || '').trim();
+    if (!t) return;
+    var list = purposeHistory().filter(function (x) { return x !== t; });
+    list.unshift(t);
+    try { localStorage.setItem('oda.purposeHistory', JSON.stringify(list.slice(0, 5))); } catch (e) {}
+  }
+  function renderPurposeHistory() {
+    var box = $('purposeHistory');
+    if (!box) return;
+    var list = purposeHistory();
+    box.innerHTML = '';
+    if (!list.length) { box.hidden = true; return; }
+    box.hidden = false;
+    list.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = t;
+      b.addEventListener('click', function () {
+        $('purposeCustom').value = t;
+        state.custom.purpose = t;
+      });
+      box.appendChild(b);
+    });
+  }
+
   /* ------------------------------------------------------------------ 모달 */
   function openModal(name) {
     var m = $(name + 'Modal');
@@ -1168,9 +1214,9 @@
         Array.prototype.forEach.call(group.children, function (b) { b.classList.remove('is-on'); });
         btn.classList.add('is-on');
         var id = group.id;
-        if (id === 'optPurpose') state.purpose = btn.dataset.value;
-        if (id === 'optTone') state.tone = btn.dataset.value;
-        if (id === 'optLength') state.length = btn.dataset.value;
+        if (id === 'optPurpose') { state.purpose = btn.dataset.value; toggleCustom('purpose', btn.dataset.value === 'custom'); }
+        if (id === 'optTone') { state.tone = btn.dataset.value; toggleCustom('tone', btn.dataset.value === 'custom'); }
+        if (id === 'optLength') { state.length = btn.dataset.value; toggleCustom('length', btn.dataset.value === 'custom'); }
       });
     });
 
@@ -1179,6 +1225,13 @@
       detectType();
     });
     $('researchToggle').addEventListener('change', function (e) { state.research = e.target.checked; });
+    ['purpose', 'tone', 'length'].forEach(function (k) {
+      var input = $(k + 'Custom');
+      if (!input) return;
+      input.addEventListener('input', function () { state.custom[k] = input.value.slice(0, 200); });
+      input.addEventListener('blur', function () { if (k === 'purpose') rememberPurpose(input.value); });
+    });
+    renderPurposeHistory();
 
     $('attachBtn').addEventListener('click', function () { $('fileInput').click(); });
     $('fileInput').addEventListener('change', function (e) {

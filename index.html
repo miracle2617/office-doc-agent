@@ -8,7 +8,7 @@
 <meta name="description" content="프롬프트 한 줄로 워드·피피티·엑셀 문서를 만듭니다. 내용 구성부터 자료 조사, 교차 검증, 편집 가능한 파일 생성까지 브라우저 안에서.">
 <title>오피스 문서 에이전트 · 프롬프트로 워드·피피티·엑셀</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/styles.css?v=20261213c">
+<link rel="stylesheet" href="assets/styles.css?v=20261213d">
 </head>
 <body>
 <a class="skip" href="#main">본문으로</a>
@@ -81,7 +81,10 @@
               <button type="button" class="chip" data-value="proposal">제안서</button>
               <button type="button" class="chip" data-value="plan">기획안</button>
               <button type="button" class="chip" data-value="budget">정산표</button>
+              <button type="button" class="chip" data-value="custom">직접 입력</button>
             </div>
+            <input type="text" class="chip-input" id="purposeCustom" maxlength="200" placeholder="예) 협력사 감사 결과 보고, 채용 면접 피드백 정리" hidden>
+            <div class="chip-history" id="purposeHistory" hidden></div>
           </div>
           <div class="opt">
             <span class="opt-label">톤</span>
@@ -89,7 +92,9 @@
               <button type="button" class="chip is-on" data-value="formal">격식</button>
               <button type="button" class="chip" data-value="concise">간결</button>
               <button type="button" class="chip" data-value="warm">부드럽게</button>
+              <button type="button" class="chip" data-value="custom">직접 입력</button>
             </div>
+            <input type="text" class="chip-input" id="toneCustom" maxlength="200" placeholder="예) 격식 있게, 표는 최소로" hidden>
           </div>
           <div class="opt">
             <span class="opt-label">분량</span>
@@ -97,7 +102,9 @@
               <button type="button" class="chip" data-value="short">1~2장</button>
               <button type="button" class="chip is-on" data-value="normal">3~5장</button>
               <button type="button" class="chip" data-value="long">상세</button>
+              <button type="button" class="chip" data-value="custom">직접 입력</button>
             </div>
+            <input type="text" class="chip-input" id="lengthCustom" maxlength="200" placeholder="예) 2장, 표 2개, 불릿 위주" hidden>
           </div>
         </div>
 
@@ -352,16 +359,16 @@
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-<script src="assets/tokens.js?v=20261213c"></script>
-<script src="assets/ooxml.js?v=20261213c"></script>
-<script src="assets/charts.js?v=20261213c"></script>
-<script src="assets/model.js?v=20261213c"></script>
-<script src="assets/docx.js?v=20261213c"></script>
-<script src="assets/pptx.js?v=20261213c"></script>
-<script src="assets/xlsx.js?v=20261213c"></script>
-<script src="assets/attachments.js?v=20261213c"></script>
-<script src="assets/selfcheck.js?v=20261213c"></script>
-<script src="assets/preview.js?v=20261213c"></script>
-<script src="assets/app.js?v=20261213c"></script>
+<script src="assets/tokens.js?v=20261213d"></script>
+<script src="assets/ooxml.js?v=20261213d"></script>
+<script src="assets/charts.js?v=20261213d"></script>
+<script src="assets/model.js?v=20261213d"></script>
+<script src="assets/docx.js?v=20261213d"></script>
+<script src="assets/pptx.js?v=20261213d"></script>
+<script src="assets/xlsx.js?v=20261213d"></script>
+<script src="assets/attachments.js?v=20261213d"></script>
+<script src="assets/selfcheck.js?v=20261213d"></script>
+<script src="assets/preview.js?v=20261213d"></script>
+<script src="assets/app.js?v=20261213d"></script>
 </body>
 </html>

@@ -437,15 +437,19 @@
     var base = [
       '[요청] ' + input.prompt,
       '[문서 종류] ' + M.TYPE_LABEL[type] + (type === 'pptx' ? ' (16:9 발표 자료)' : type === 'xlsx' ? ' (스프레드시트)' : ' (A4 업무 문서)'),
-      '[목적] ' + input.purposeLabel + ' — ' + (PURPOSE_HINT[input.purpose] || '업무 문서'),
+      '[목적] ' + input.purposeLabel + (input.purposeCustom ? ' (사용자 직접 입력)' : ' — ' + (PURPOSE_HINT[input.purpose] || '업무 문서')),
       '[톤] ' + input.toneLabel,
-      '[분량] ' + (lengthMap[type][input.length] || lengthMap[type].normal),
+      '[분량] ' + (input.lengthCustom || lengthMap[type][input.length] || lengthMap[type].normal),
       '[작성일] ' + (input.date || O.todayLabel()),
       '[조직] ' + [input.org, input.dept, input.author].filter(Boolean).join(' · ')
     ];
 
     var skel = (SKELETON[type] || {})[input.purpose];
-    if (skel) base.push('[문서 골격] 아래 순서와 항목으로 섹션을 구성한다. 임의로 바꾸지 않는다. 사용자가 프롬프트에서 목차를 지정하면 그쪽을 우선한다.\n' + skel);
+    if (input.purposeCustom || !skel) {
+      base.push('[문서 골격] 정해진 골격이 없는 목적이다. 이 목적에 맞는 목차(섹션 5~7개)를 스스로 설계하고, 그 목차를 sections의 heading으로 그대로 사용해 내용을 채운다. 목차를 비워 두지 않는다. 사용자가 프롬프트에서 목차를 지정하면 그쪽을 우선한다.');
+    } else {
+      base.push('[문서 골격] 아래 순서와 항목으로 섹션을 구성한다. 임의로 바꾸지 않는다. 사용자가 프롬프트에서 목차를 지정하면 그쪽을 우선한다.\n' + skel);
+    }
 
     if (input.attachmentDigest) {
       base.push('[첨부 자료] 사용자가 올린 자료다. 내용·수치를 우선 반영하고, 첨부에서 온 사실은 출처 번호 대신 "(첨부: 파일명)"으로 표시한다. 웹 자료와 값이 다르면 첨부를 우선하되 차이를 문장에 남긴다.\n' + input.attachmentDigest);
