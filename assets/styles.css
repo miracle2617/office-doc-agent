@@ -32,7 +32,7 @@
 }
 
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:clip}
 html{-webkit-text-size-adjust:100%}
 body{
   background:var(--paper);
@@ -127,6 +127,8 @@ code{font-family:var(--mono);font-size:.86em;background:var(--paper-2);padding:.
 .ico-ppt{background:var(--ppt)}
 .ico-xls{background:var(--excel)}
 .type-meta{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.type-row>*{min-width:0}
+.examples button{min-width:0}
 .type-meta b{font-size:13.5px}
 .type-meta small{font-size:11px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -499,6 +501,25 @@ table.grid .rownum{color:#A6ADB8;font-size:10px;text-align:right;background:#F7F
 .toast.err{background:#7E2A24}
 .toast small{display:block;color:rgba(255,255,255,.72);font-size:11.5px;margin-top:2px}
 @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+@media (max-width:520px){
+  .topbar-in{height:56px}
+  .brand-text b{font-size:13.5px;white-space:nowrap}
+  .brand-text small{display:none}
+  .topbar-actions .btn.ghost.sm{padding:7px 10px;font-size:12.5px}
+  .hero{padding-top:30px}
+  .type-row{gap:6px}
+  .type-chip{padding:9px 7px;gap:7px}
+  .type-ico{width:25px;height:25px;font-size:12px;border-radius:7px}
+  .type-meta b{font-size:12.5px}
+  .type-meta small{display:none}
+  .composer{padding:14px}
+  .chip{padding:6px 11px;font-size:12.5px}
+  .attach-drop{padding:12px}
+  .attach-drop small{font-size:11px}
+  .toast-wrap{max-width:calc(100% - 24px)}
+  .toast{font-size:12.5px}
+}
 
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
