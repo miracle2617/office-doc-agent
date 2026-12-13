@@ -756,6 +756,54 @@
       return;
     }
     if (!bytes || !bytes.length) { toast('파일 생성 실패', '빈 파일이 만들어졌습니다', 'err'); return; }
+
+    /* 다운로드 전 자체 검증 */
+    var check = null;
+    try { check = window.SelfCheck ? window.SelfCheck.run(model, fmt, bytes) : null; } catch (e) { check = null; }
+    state.lastCheck = check;
+    if (check && !check.ok) {
+      showCheckWarning(check, function () { saveFile(bytes, fmt, model); }, function () {
+        closeModal('check');
+        show('home');
+        setTimeout(function () { $('composer').requestSubmit(); }, 60);
+      });
+      return;
+    }
+    saveFile(bytes, fmt, model);
+    if (check) {
+      var detail = fmt === 'xlsx'
+        ? '수식 ' + check.formulas + '개 재계산 일치'
+        : (fmt === 'pptx' ? '슬라이드 ' + check.slides + '장·표 ' + check.tables + '개 점검' : '표 ' + check.tables + '개 점검');
+      var soft = check.issues.filter(function (i) { return i.soft; }).length;
+      toast('자체 검증 통과', detail + (soft ? ' · 참고 ' + soft + '건' : ''), 'ok');
+    }
+  }
+
+  function showCheckWarning(check, onGo, onRetry) {
+    $('checkSummary').textContent = (check.type === 'xlsx'
+      ? '수식 ' + check.formulas + '개 중 ' + check.mismatched.length + '건이 캐시 값과 다릅니다. '
+      : '표 ' + (check.tables || 0) + '개·슬라이드 ' + (check.slides || 0) + '장을 점검했습니다. ') +
+      '확인이 필요한 항목 ' + check.hard.length + '건' +
+      (check.labels && (check.labels.unverified || check.labels.conflict)
+        ? ' · 문서 내 미확인 ' + (check.labels.unverified || 0) + '건, 불일치 ' + (check.labels.conflict || 0) + '건'
+        : '');
+    var ul = $('checkList');
+    ul.innerHTML = '';
+    check.issues.slice(0, 24).forEach(function (i) {
+      var li = document.createElement('li');
+      if (i.soft) li.className = 'soft';
+      var b = document.createElement('b');
+      b.textContent = i.area || '문서';
+      li.appendChild(b);
+      li.appendChild(document.createTextNode(i.msg));
+      ul.appendChild(li);
+    });
+    $('btnForceDownload').onclick = function () { closeModal('check'); onGo(); };
+    $('btnRegenFromCheck').onclick = onRetry;
+    openModal('check');
+  }
+
+  function saveFile(bytes, fmt, model) {
     var name = safeName(model.meta.title) + '_' + stamp() + '.' + fmt;
     var blob = new Blob([bytes], { type: MIME[fmt] });
     var url = URL.createObjectURL(blob);

@@ -20,6 +20,23 @@ var window = this;
 var console = { log: function(){}, warn: function(){}, error: function(){} };
 function URL(u){ this.href=u; var m=/^https?:\/\/([^\/?#]+)/i.exec(u); this.hostname=m?m[1].replace(/^www\./,'') : ''; }
 function atob(s){ return s; }
+function __unb64(str){
+  var ch='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  var map={}; for (var i=0;i<ch.length;i++) map[ch[i]]=i;
+  var out=[], buf=0, bits=0;
+  for (var k=0;k<str.length;k++){ var c=str[k]; if(c==='=') break; var v=map[c]; if(v===undefined) continue;
+    buf=(buf<<6)|v; bits+=6; if(bits>=8){ bits-=8; out.push((buf>>bits)&255); } }
+  return new Uint8Array(out);
+}
+function TextDecoder(label){ this.decode = function(u8){
+  var out='', i=0, n=u8.length;
+  while(i<n){ var b=u8[i++];
+    if(b<0x80) out+=String.fromCharCode(b);
+    else if(b<0xE0) out+=String.fromCharCode(((b&31)<<6)|(u8[i++]&63));
+    else if(b<0xF0) out+=String.fromCharCode(((b&15)<<12)|((u8[i++]&63)<<6)|(u8[i++]&63));
+    else { var cp=((b&7)<<18)|((u8[i++]&63)<<12)|((u8[i++]&63)<<6)|(u8[i++]&63); cp-=0x10000; out+=String.fromCharCode(0xD800+(cp>>10),0xDC00+(cp&1023)); } }
+  return out; }; }
+
 function __b64(u8){
   var ch='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   var out='', n=u8.length;
@@ -34,7 +51,7 @@ function __b64(u8){
 }
 """
 
-LOAD = ["tokens.js", "ooxml.js", "charts.js", "model.js", "docx.js", "pptx.js", "xlsx.js"]
+LOAD = ["tokens.js", "ooxml.js", "charts.js", "model.js", "docx.js", "pptx.js", "xlsx.js", "selfcheck.js"]
 
 
 def make_ctx():
@@ -66,6 +83,9 @@ def main():
         path = OUT / f"{name}.{kind}"
         path.write_bytes(data)
         print(f"{name}.{kind}: {len(data):,} bytes")
+        ctx.set("__bytesB64", base64.b64encode(data).decode())
+        res = ctx.eval("JSON.stringify(SelfCheck.run(JSON.parse(__modelJson), '%s', __unb64(__bytesB64)))" % kind)
+        print("  selfcheck:", res[:400])
 
 
 if __name__ == "__main__":

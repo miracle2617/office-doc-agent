@@ -483,6 +483,11 @@ table.grid .rownum{color:#A6ADB8;font-size:10px;text-align:right;background:#F7F
 .test-result.ok{color:var(--ok)}
 .test-result.err{color:var(--danger)}
 
+.check-list{list-style:none;padding:0;margin:0;display:grid;gap:7px;max-height:300px;overflow:auto}
+.check-list li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:8px;background:#FBF4E3;color:#6b5320}
+.check-list li b{flex:none;font-size:11px;font-weight:800;background:#EFE2C2;color:#7A5A00;border-radius:5px;padding:1px 6px;margin-top:1px}
+.check-list li.soft{background:#F4F5F7;color:#5B6470}
+
 /* toast */
 .toast-wrap{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:100;display:grid;gap:8px;width:calc(100% - 32px);max-width:420px;pointer-events:none}
 .toast{background:#1B2129;color:#fff;border-radius:11px;padding:12px 15px;font-size:13px;box-shadow:var(--shadow-2);animation:toastIn .22s ease;display:flex;gap:9px;align-items:flex-start}

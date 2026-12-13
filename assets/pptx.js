@@ -155,12 +155,12 @@
 
     /* 검증 슬라이드 */
     if (model.claims && model.claims.length) {
-      slides.push({ kind: 'verify', index: slides.length + 1, verification: model.verification, claims: model.claims.slice(0, 6) });
+      slides.push({ kind: 'verify', index: slides.length + 1, title: '데이터 검증 내역', verification: model.verification, claims: model.claims.slice(0, 6) });
     }
 
     /* 참고 자료 */
     if (sources.length) {
-      slides.push({ kind: 'sources', index: slides.length + 1, items: sources, research: model.research });
+      slides.push({ kind: 'sources', index: slides.length + 1, title: '참고 자료', items: sources, research: model.research });
     }
 
     slides.push({
