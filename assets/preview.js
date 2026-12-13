@@ -673,7 +673,7 @@
       } else if (kind === 'type') {
         node.classList.remove('anim-hide');
         node.style.minHeight = '1.2em';
-        await typeText(node, original[i], Math.min(2600, w * 900), state);
+        await typeText(node, original[i], Math.min(2400, Math.max(260, w)), state);
         await sleep(40);
       } else if (kind === 'cell') {
         node.classList.add('in');
@@ -696,7 +696,9 @@
     opts.onDone && opts.onDone();
 
     function finish() {
-      items.forEach(function (n, idx) { n.textContent = original[idx]; });
+      items.forEach(function (n, idx) {
+        if (n.dataset.anim === 'type') n.textContent = original[idx];
+      });
       Array.prototype.forEach.call(root.querySelectorAll('[data-anim]'), function (n) {
         n.classList.remove('anim-hide', 'anim-cell', 'anim-bar', 'typing', 'in');
         n.style.minHeight = '';
