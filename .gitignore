@@ -1,0 +1,17 @@
+# 비밀값·로컬 설정 — 절대 커밋하지 않는다
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.json
+config.local.*
+settings.local.*
+.local/
+.DS_Store
+Thumbs.db
+node_modules/
+tests/out/
+test-results/

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'">
+<meta name="theme-color" content="#F7F6F2">
+<meta name="description" content="프롬프트 한 줄로 워드·피피티·엑셀 문서를 만듭니다. 내용 구성부터 자료 조사, 교차 검증, 편집 가능한 파일 생성까지 브라우저 안에서.">
+<title>오피스 문서 에이전트 · 프롬프트로 워드·피피티·엑셀</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#" id="brandLink" aria-label="오피스 문서 에이전트 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><rect x="3.5" y="3" width="11" height="18" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 8h4M7 11.5h4M7 15h2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="12.5" y="8" width="8" height="10" rx="1.6" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/></svg>
+      </span>
+      <span class="brand-text">
+        <b>오피스 문서 에이전트</b>
+        <small>Word · PowerPoint · Excel</small>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <button class="btn ghost sm" id="btnRecent" type="button" hidden>최근 문서</button>
+      <button class="btn ghost sm" id="btnSettings" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.7-1.2-1.8-3.1-2 .8a7.6 7.6 0 0 0-2.6-1.5L14.4 3H9.6l-.3 2.5A7.6 7.6 0 0 0 6.7 7l-2-.8L2.9 9.3l1.7 1.2a7.6 7.6 0 0 0 0 3l-1.7 1.2 1.8 3.1 2-.8a7.6 7.6 0 0 0 2.6 1.5l.3 2.5h4.8l.3-2.5a7.6 7.6 0 0 0 2.6-1.5l2 .8 1.8-3.1-1.7-1.2Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        설정
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- =========================================================== HOME -->
+  <section id="viewHome" class="view">
+    <div class="wrap hero">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>자료 조사 · 교차 검증 · 편집 가능한 파일</p>
+      <h1>한 줄 프롬프트로,<br><em>회사에서 쓰는</em> 문서.</h1>
+      <p class="lede">무엇을 만들지 적어 주세요. 내용을 조사하고 수치를 검증한 뒤, 회사에서 바로 고쳐 쓸 수 있는 워드·피피티·엑셀 파일로 만들어 드립니다.</p>
+    </div>
+
+    <div class="wrap home-grid">
+      <form id="composer" class="composer card" autocomplete="off">
+        <div class="type-row" role="radiogroup" aria-label="문서 종류">
+          <button type="button" class="type-chip is-active" data-type="docx" role="radio" aria-checked="true">
+            <span class="type-ico ico-word" aria-hidden="true">W</span>
+            <span class="type-meta"><b>워드</b><small>보고서 · 회의록</small></span>
+          </button>
+          <button type="button" class="type-chip" data-type="pptx" role="radio" aria-checked="false">
+            <span class="type-ico ico-ppt" aria-hidden="true">P</span>
+            <span class="type-meta"><b>피피티</b><small>발표 · 제안</small></span>
+          </button>
+          <button type="button" class="type-chip" data-type="xlsx" role="radio" aria-checked="false">
+            <span class="type-ico ico-xls" aria-hidden="true">X</span>
+            <span class="type-meta"><b>엑셀</b><small>정산 · 예산표</small></span>
+          </button>
+        </div>
+
+        <label class="field" for="prompt">
+          <span class="field-label">무엇을 만들까요?</span>
+          <textarea id="prompt" name="prompt" rows="4" maxlength="2000" placeholder="예) 2026년 4분기 신제품 출시 제안서를 만들어 줘. 타깃은 20~30대 직장인이고, 예산은 3억 원 안에서."></textarea>
+          <span class="field-foot">
+            <span class="detect" id="detectLine" hidden></span>
+            <span class="count" id="promptCount">0 / 2000</span>
+          </span>
+        </label>
+
+        <div class="examples" id="examples" aria-label="예시 프롬프트"></div>
+
+        <div class="options">
+          <div class="opt">
+            <span class="opt-label">문서 목적</span>
+            <div class="chips" id="optPurpose" role="group" aria-label="문서 목적">
+              <button type="button" class="chip" data-value="report">보고서</button>
+              <button type="button" class="chip" data-value="minutes">회의록</button>
+              <button type="button" class="chip" data-value="proposal">제안서</button>
+              <button type="button" class="chip" data-value="plan">기획안</button>
+              <button type="button" class="chip" data-value="budget">정산표</button>
+            </div>
+          </div>
+          <div class="opt">
+            <span class="opt-label">톤</span>
+            <div class="chips" id="optTone" role="group" aria-label="톤">
+              <button type="button" class="chip is-on" data-value="formal">격식</button>
+              <button type="button" class="chip" data-value="concise">간결</button>
+              <button type="button" class="chip" data-value="warm">부드럽게</button>
+            </div>
+          </div>
+          <div class="opt">
+            <span class="opt-label">분량</span>
+            <div class="chips" id="optLength" role="group" aria-label="분량">
+              <button type="button" class="chip" data-value="short">1~2장</button>
+              <button type="button" class="chip is-on" data-value="normal">3~5장</button>
+              <button type="button" class="chip" data-value="long">상세</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="attach-block">
+          <button type="button" class="attach-drop" id="attachBtn" aria-describedby="attachHint">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><b>참고 자료 첨부</b> <small id="attachHint">회의록·계획서·표·PDF를 끌어다 놓거나 눌러서 선택</small></span>
+          </button>
+          <input type="file" id="fileInput" multiple accept=".txt,.md,.csv,.json,.docx,.pptx,.xlsx,.pdf,image/png,image/jpeg" hidden>
+          <ul class="attach-list" id="attachList" aria-live="polite"></ul>
+        </div>
+
+        <details class="more">
+          <summary>문서 정보 <span>회사·부서·작성자 (선택)</span></summary>
+          <div class="more-grid">
+            <label class="mini-field"><span>회사</span><input type="text" id="org" maxlength="40" placeholder="예) (주)한빛테크"></label>
+            <label class="mini-field"><span>부서</span><input type="text" id="dept" maxlength="40" placeholder="예) 전략기획팀"></label>
+            <label class="mini-field"><span>작성자</span><input type="text" id="author" maxlength="30" placeholder="예) 박영준"></label>
+          </div>
+        </details>
+
+        <label class="switch-row" for="researchToggle">
+          <span class="switch-text">
+            <b>자료 조사 (웹 검색)</b>
+            <small>공개된 웹 자료를 찾아 출처와 함께 반영하고, 수치를 교차 검증합니다.</small>
+          </span>
+          <input type="checkbox" id="researchToggle" checked>
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+
+        <button type="submit" class="btn primary block" id="btnGenerate">
+          <span>문서 만들기</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="privacy-note">
+          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M6 10V8a6 6 0 1 1 12 0v2m-13 0h14v10H5V10Z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+          파일은 이 브라우저 안에서 만들어지며 서버로 업로드되지 않습니다. API 키는 이 브라우저에만 저장됩니다.
+        </p>
+      </form>
+
+      <aside class="rail" aria-label="안내">
+        <div class="rail-card">
+          <p class="rail-title">결과물 미리보기</p>
+          <div class="mock mock-doc" aria-hidden="true">
+            <span class="mock-kicker"></span>
+            <span class="mock-h"></span>
+            <span class="mock-line"></span><span class="mock-line short"></span>
+            <span class="mock-table"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="mock mock-slide" aria-hidden="true">
+            <span class="mock-kicker"></span>
+            <span class="mock-h"></span>
+            <span class="mock-line"></span><span class="mock-line short"></span>
+          </div>
+          <div class="mock mock-sheet" aria-hidden="true">
+            <span class="mock-row head"></span><span class="mock-row"></span><span class="mock-row"></span><span class="mock-row"></span>
+          </div>
+          <ul class="rail-list">
+            <li><b>편집 가능한 개체</b>문단·표·차트·수식이 살아 있는 진짜 오피스 파일</li>
+            <li><b>출처 표기</b>본문 [n] 각주와 참고 자료 목록</li>
+            <li><b>교차 검증</b>확인·단일 출처·불일치·미확인으로 표시</li>
+          </ul>
+        </div>
+        <div class="rail-card note-card">
+          <p class="rail-title">알아 두세요</p>
+          <p>자료 조사는 웹에 <b>공개된</b> 자료만 대상으로 합니다. 유료·회원 전용·로그인 뒤 자료는 볼 수 없습니다. 검증은 자동 1패스로, 결과가 100% 정확함을 보장하지는 않습니다.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="wrap recent" id="recentSection" hidden>
+      <div class="section-head"><h2>최근 만든 문서</h2><button type="button" class="btn ghost sm" id="clearRecent">전체 지우기</button></div>
+      <div class="recent-grid" id="recentGrid"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================== WORK -->
+  <section id="viewWork" class="view" hidden>
+    <div class="workbar">
+      <div class="wrap workbar-in">
+        <button type="button" class="btn ghost icon" id="btnBack" aria-label="처음으로">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12H5m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="workbar-title">
+          <b id="workTitle">문서를 만들고 있습니다</b>
+          <small id="workSub">잠시만 기다려 주세요</small>
+        </div>
+        <div class="workbar-actions">
+          <button type="button" class="btn ghost sm" id="btnRegenerate" hidden>다시 생성</button>
+          <button type="button" class="btn ghost sm" id="btnEditSection" hidden>부분 수정</button>
+          <button type="button" class="btn primary sm" id="btnDownload" hidden>다운로드</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap work-wrap">
+      <!-- 진행 -->
+      <div id="progressPanel" class="card progress">
+        <div class="progress-head">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span id="progressKind">워드 문서</span></p>
+          <h2 id="progressTitle">문서를 만들고 있습니다</h2>
+          <p id="progressSub">요청하신 내용을 바탕으로 구성을 잡고 있습니다. 보통 20~60초 걸립니다.</p>
+        </div>
+        <ol class="steps" id="steps">
+          <li data-step="research"><span class="step-dot"></span><div><b>자료 조사</b><small>웹 자료 검색과 출처 수집</small></div></li>
+          <li data-step="draft"><span class="step-dot"></span><div><b>내용 작성</b><small>구조에 맞춰 본문·표 구성</small></div></li>
+          <li data-step="verify"><span class="step-dot"></span><div><b>교차 검증</b><small>수치 재계산과 출처 대조</small></div></li>
+          <li data-step="build"><span class="step-dot"></span><div><b>파일 생성</b><small>편집 가능한 오피스 파일 조립</small></div></li>
+        </ol>
+        <div class="progress-bar"><span id="progressBar"></span></div>
+        <div class="progress-foot">
+          <span id="elapsed">0초</span>
+          <button type="button" class="btn ghost sm" id="btnCancel">취소</button>
+        </div>
+        <p class="progress-note" id="progressNote" hidden></p>
+      </div>
+
+      <!-- 결과 -->
+      <div id="resultPanel" hidden>
+        <div class="result-meta card" id="resultMeta"></div>
+        <div class="preview" id="preview" aria-live="polite"></div>
+        <div class="result-actions">
+          <button type="button" class="btn primary" id="btnDownload2">다운로드</button>
+          <div class="fmt-menu" id="fmtMenu">
+            <button type="button" class="btn ghost" id="btnFmtToggle" aria-expanded="false">다른 형식 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <div class="fmt-pop" id="fmtPop" hidden>
+              <button type="button" data-fmt="docx"><span class="type-ico ico-word sm">W</span>워드 (.docx)</button>
+              <button type="button" data-fmt="pptx"><span class="type-ico ico-ppt sm">P</span>피피티 (.pptx)</button>
+              <button type="button" data-fmt="xlsx"><span class="type-ico ico-xls sm">X</span>엑셀 (.xlsx)</button>
+            </div>
+          </div>
+          <button type="button" class="btn ghost" id="btnRegenerate2">다시 생성</button>
+        </div>
+      </div>
+    </div>
+    <div class="dock" id="dock" hidden>
+      <button type="button" class="btn primary block" id="btnDownloadDock">다운로드</button>
+    </div>
+  </section>
+</main>
+
+<!-- =========================================================== SETTINGS -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-backdrop" data-close="settings"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <header class="modal-head">
+      <div><p class="modal-eyebrow">AI 연결</p><h2 id="settingsTitle">API 설정</h2></div>
+      <button type="button" class="btn ghost icon" data-close="settings" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="modal-body">
+      <p class="modal-note">OpenAI 호환이면 무엇이든 됩니다(OpenAI, Azure OpenAI, OpenRouter, Groq, 로컬 Ollama 등). Base URL은 <code>/v1</code>까지 넣어 주세요.</p>
+
+      <label class="field"><span class="field-label">Base URL</span>
+        <input type="url" id="apiBase" placeholder="https://api.openai.com/v1" spellcheck="false">
+      </label>
+      <label class="field"><span class="field-label">API Key</span>
+        <span class="input-row">
+          <input type="password" id="apiKey" placeholder="sk-..." spellcheck="false" autocomplete="off">
+          <button type="button" class="btn ghost icon" id="btnEye" aria-label="키 보기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        </span>
+      </label>
+      <label class="field"><span class="field-label">모델</span>
+        <input type="text" id="apiModel" list="modelList" placeholder="gpt-4o-mini" spellcheck="false">
+        <datalist id="modelList">
+          <option value="gpt-4o"></option>
+          <option value="gpt-4o-mini"></option>
+          <option value="gpt-4.1"></option>
+          <option value="gpt-4.1-mini"></option>
+          <option value="o4-mini"></option>
+          <option value="claude-sonnet-4-5"></option>
+          <option value="gemini-2.5-pro"></option>
+          <option value="gpt-oss:20b"></option>
+        </datalist>
+      </label>
+
+      <label class="check-row" for="rememberKey">
+        <input type="checkbox" id="rememberKey">
+        <span>이 기기에서 기억하기 <small>끄면 탭을 닫을 때 키가 사라집니다(기본값).</small></span>
+      </label>
+
+      <div class="settings-sep"></div>
+      <p class="settings-label">검색 API (선택)</p>
+      <p class="modal-note">AI 제공자가 웹 검색을 지원하지 않을 때 사용합니다. Tavily API 키를 넣으면 검색 결과를 받아 옵니다.</p>
+      <label class="field"><span class="field-label">Tavily API Key</span>
+        <input type="password" id="searchKey" placeholder="tvly-..." spellcheck="false" autocomplete="off">
+      </label>
+
+      <p class="security-line">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 10V8a6 6 0 1 1 12 0v2m-13 0h14v10H5V10Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        키는 이 브라우저에만 저장되고, 입력한 API 제공자 외에는 어디로도 전송되지 않습니다. 코드·저장소·URL에 남지 않습니다.
+      </p>
+    </div>
+    <footer class="modal-foot">
+      <button type="button" class="btn ghost" id="btnTest">연결 테스트</button>
+      <span class="test-result" id="testResult"></span>
+      <button type="button" class="btn primary" id="btnSaveSettings">저장</button>
+    </footer>
+  </div>
+</div>
+
+<!-- =========================================================== SECTION EDIT -->
+<div class="modal" id="editModal" hidden>
+  <div class="modal-backdrop" data-close="edit"></div>
+  <div class="modal-card sm" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <header class="modal-head">
+      <div><p class="modal-eyebrow">부분 수정</p><h2 id="editTitle">이 부분만 다시 씁니다</h2></div>
+      <button type="button" class="btn ghost icon" data-close="edit" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="modal-body">
+      <label class="field"><span class="field-label">어느 부분을 고칠까요?</span>
+        <select id="editSection"></select>
+      </label>
+      <label class="field"><span class="field-label">어떻게 고칠까요?</span>
+        <textarea id="editInstruction" rows="3" placeholder="예) 예산 항목을 3개 더 넣고, 총액은 1억 2천만 원으로 맞춰 줘."></textarea>
+      </label>
+      <p class="modal-note">다른 섹션과 파일 구성은 그대로 두고, 고른 부분만 다시 씁니다.</p>
+    </div>
+    <footer class="modal-foot">
+      <span class="test-result" id="editResult"></span>
+      <button type="button" class="btn primary" id="btnDoEdit">다시 쓰기</button>
+    </footer>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script src="assets/tokens.js"></script>
+<script src="assets/ooxml.js"></script>
+<script src="assets/charts.js"></script>
+<script src="assets/model.js"></script>
+<script src="assets/docx.js"></script>
+<script src="assets/pptx.js"></script>
+<script src="assets/xlsx.js"></script>
+<script src="assets/attachments.js"></script>
+<script src="assets/preview.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
